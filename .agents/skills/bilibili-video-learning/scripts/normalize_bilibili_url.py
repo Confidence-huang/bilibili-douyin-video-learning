@@ -7,15 +7,7 @@ import urllib.request
 import urllib.error
 
 
-# --- 只要输入显式携带分 P，就必须验证，而不是把错误请求改成 P1 ---
-def extract_requested_page(url: str) -> int:
-    page_match = re.search(r'[?&]p=([^&#\s]*)', url, flags=re.IGNORECASE)
-    if not page_match:
-        return 1
-    raw_page = page_match.group(1)
-    if not raw_page.isdigit() or int(raw_page) < 1:
-        raise ValueError(f"Invalid Bilibili page parameter: p={raw_page or '<empty>'}")
-    return int(raw_page)
+from video_core import extract_requested_page
 
 
 def normalize(url: str) -> dict:

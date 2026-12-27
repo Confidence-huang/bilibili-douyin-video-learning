@@ -253,13 +253,13 @@ def extract_requested_page(url_or_id):
     return 1
 
 
+from video_core import resolve_page as _select_page
+
+
 def resolve_page(pages_data, url_or_page):
-    """Select the exact page record; return None instead of silently substituting P1."""
-    page_num = url_or_page if isinstance(url_or_page, int) else extract_requested_page(url_or_page)
-    for page_data in pages_data or []:
-        if page_data.get("page") == page_num:
-            return page_data
-    return None
+    # The fetch CLI also accepts the legacy "page" spelling.
+    page = url_or_page if isinstance(url_or_page, int) else extract_requested_page(url_or_page)
+    return _select_page(pages_data, page)
 
 
 # ─── Subtitle body download ──────────────────────────────────────
