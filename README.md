@@ -4,23 +4,23 @@
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
-| 下载视频到电脑 | [Windows x64 免安装 ZIP · v2.0.0-rc.1](https://github.com/Confidence-huang/bilibili-douyin-video-learning/releases/download/v2.0.0-rc.1/VideoDesk-v2.0.0-rc.1-win-x64.zip) · [校验文件与更新说明](https://github.com/Confidence-huang/bilibili-douyin-video-learning/releases/tag/v2.0.0-rc.1) |
+| 下载视频到电脑 | [Windows x64 免安装 ZIP · v2.0.0](https://github.com/Confidence-huang/bilibili-douyin-video-learning/releases/download/v2.0.0/VideoDesk-v2.0.0-win-x64.zip) · [校验文件与更新说明](https://github.com/Confidence-huang/bilibili-douyin-video-learning/releases/tag/v2.0.0) |
 | 让 Agent 将视频整理成学习笔记 | [安装学习 Skill](INSTALL.md) · [使用指南](USAGE.md) · [最近稳定版](https://github.com/Confidence-huang/bilibili-douyin-video-learning/releases/latest) |
 | 阅读源码、构建或参与开发 | [桌面版构建说明](desktop/README.md) · [从 1.0 到 2.0](docs/VIDEO_DESK.md) · [更新记录](CHANGELOG.md) |
 
-## Windows 视频下载助手 · 预览版
+## Windows 视频下载助手 · v2.0.0
 
 完整解压 ZIP，双击 **启动视频下载助手.cmd**。粘贴链接、分享文字或 BV 号，确认保存目录后点击 **开始下载**。可选分 P、设置画质上限，批量任务结束后可单独重试失败项。默认保存到桌面。
 
 **需要全程关闭浏览器时，请选“仅免登录 · 不开浏览器”。** 默认自动模式先尝试公开下载，必要时才调用另行安装的 ego lite。无须另装 Python、Node.js 或 FFmpeg。请只下载自己有权保存的内容，遵守平台条款。
 
-| 平台 | 本次 Windows 预览包实测 | 注意事项 |
+| 平台 | Windows 实测样本 | 注意事项 |
 | --- | --- | --- |
 | B 站 | 第 2 集，1728 × 1080，113.93 秒 | 单个链接可以点“检测画质 / 分 P” |
 | 抖音 | 公开教程，576 × 1024，237.24 秒 | 画质上限取短边，实际分辨率取决于公开源 |
-| YouTube | 遇到真人验证，未完成下载 | 仅建议对有权访问的内容自行验证后重试，未验证时队列继续 |
+| YouTube | ego lite 辅助，854 × 480，585.84 秒 | 免登录可能遇到验证。请在官方页面自行验证并确认可播放，保持页面打开 |
 
-两条成功样本均有音频和视频，全片解码通过。单次结果不能保证所有视频或网络都能免登录。三个平台均通过实际下载验收后才会发布正式版。
+三条样本均有音轨和画面，全片解码通过。B 站和抖音样本可免登录下载，YouTube 样本需要浏览器辅助。实际可用性和画质取决于视频、访问权限与网络环境。
 
 <details>
 <summary>查看桌面助手界面</summary>
