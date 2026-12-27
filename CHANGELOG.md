@@ -2,6 +2,14 @@
 
 All notable public changes are recorded here.
 
+## 2.0.0-rc.1 - 2026-12-28
+
+- Windows x64 预览包支持批量下载、分 P 选择、画质上限、失败重试和可选 ego lite 辅助。
+- 学习 Skill 的抖音自动模式优先访问公开分享页。显式指定浏览器仍按原设置执行。
+- 两个入口使用同一套解析代码和抖音公开分享页实现。Python 版本号为 2.0.0rc1。
+- Windows 轻量环境下学习工具测试 479 passed, 2 skipped，桌面版测试 19 项通过。
+- 解压包实测 B 站和抖音成功。YouTube 要求验证，暂未完成真实下载验收。
+
 ## 1.30.6 - 2026-10-22
 
 - **The repository now documents its own release process, and that process is what shipped this
