@@ -1,10 +1,37 @@
-# Bilibili & Douyin Video Learning
+# 视频学习与下载助手
 
 [![CI](https://github.com/Confidence-huang/bilibili-douyin-video-learning/actions/workflows/ci.yml/badge.svg)](https://github.com/Confidence-huang/bilibili-douyin-video-learning/actions/workflows/ci.yml)
 
-> A cross-platform Agent Skill that turns accessible Bilibili and Douyin videos into structured learning notes.
+| 你想做什么 | 从这里开始 |
+| --- | --- |
+| 下载视频到电脑 | [Windows x64 免安装 ZIP · v2.0.0-rc.1](https://github.com/Confidence-huang/bilibili-douyin-video-learning/releases/download/v2.0.0-rc.1/VideoDesk-v2.0.0-rc.1-win-x64.zip) · [校验文件与更新说明](https://github.com/Confidence-huang/bilibili-douyin-video-learning/releases/tag/v2.0.0-rc.1) |
+| 让 Agent 将视频整理成学习笔记 | [安装学习 Skill](INSTALL.md) · [使用指南](USAGE.md) · [最近稳定版](https://github.com/Confidence-huang/bilibili-douyin-video-learning/releases/latest) |
+| 阅读源码、构建或参与开发 | [桌面版构建说明](desktop/README.md) · [从 1.0 到 2.0](docs/VIDEO_DESK.md) · [更新记录](CHANGELOG.md) |
 
-这个 Skill 提取公开可访问的视频元数据、字幕和用户明确授权的转写内容，再生成中文摘要、复习笔记、行动清单、问答与 Anki 材料。它不会绕过付费、会员、私密、地区或平台风控限制。
+## Windows 视频下载助手 · 预览版
+
+完整解压 ZIP，双击 **启动视频下载助手.cmd**。粘贴链接、分享文字或 BV 号，确认保存目录后点击 **开始下载**。可选分 P、设置画质上限，批量任务结束后可单独重试失败项。默认保存到桌面。
+
+**需要全程关闭浏览器时，请选“仅免登录 · 不开浏览器”。** 默认自动模式先尝试公开下载，必要时才调用另行安装的 ego lite。无须另装 Python、Node.js 或 FFmpeg。请只下载自己有权保存的内容，遵守平台条款。
+
+| 平台 | 本次 Windows 预览包实测 | 注意事项 |
+| --- | --- | --- |
+| B 站 | 第 2 集，1728 × 1080，113.93 秒 | 单个链接可以点“检测画质 / 分 P” |
+| 抖音 | 公开教程，576 × 1024，237.24 秒 | 画质上限取短边，实际分辨率取决于公开源 |
+| YouTube | 遇到真人验证，未完成下载 | 仅建议对有权访问的内容自行验证后重试，未验证时队列继续 |
+
+两条成功样本均有音频和视频，全片解码通过。单次结果不能保证所有视频或网络都能免登录。三个平台均通过实际下载验收后才会发布正式版。
+
+<details>
+<summary>查看桌面助手界面</summary>
+
+![桌面版的下载方式、画质上限、保存目录和队列](docs/video-desk.png)
+
+</details>
+
+## Bilibili & Douyin Video Learning · 学习 Skill
+
+学习 Skill 可独立安装到支持的 Agent，无需桌面版。它提取公开可访问的视频元数据、字幕和用户明确授权的转写内容，再生成中文摘要、复习笔记、行动清单、问答与 Anki 材料。YouTube 目前仅属于桌面助手的下载入口。
 
 ## 先看最短路径
 
@@ -31,7 +58,7 @@ cli-anything-video-learning --json source inspect "<B站或抖音链接>"
 |---|---|---|
 | 来源解析 | B站链接/`b23.tv`/BV·av ID、抖音分享链接、本地字幕与音视频 | `normalize_bilibili_url.py`、`douyin_extract.py` |
 | 取流（B站） | 元数据 + 字幕轨 + 章节 + 评论（yt-dlp/WBI） | `fetch_bilibili.py`、`download_audio.py`、`transcribe_fallback.py` |
-| 取流（抖音） | 三条路径：**真浏览器上下文**（推荐）/ 匿名 SSR / yt-dlp；另有**本地文件**入口 | `douyin_browser_fetch.py`、`douyin_ssr.py`、`douyin_extract.py --video` |
+| 取流（抖音） | 三条路径：匿名 SSR / 浏览器上下文 / yt-dlp；另有**本地文件**入口 | `douyin_browser_fetch.py`、`douyin_ssr.py`、`douyin_extract.py --video` |
 | 转写 | faster-whisper + 覆盖率兜底 + 置信度 + 领域词表 + 定向二次解码 + 三档位 | `speech_to_text.py`、`asr_coverage.py`、`asr_refine.py`、`asr_lexicon.py` |
 | 硬字幕 OCR | 把烧进画面的作者字幕 OCR 成卡片：变化点检测、校正表、完整性自检、水印噪声过滤 | `hard_subtitle.py` |
 | 字幕格式 | SRT / VTT / ASS / B站 JSON / JSON3 → 统一时间轴 | `convert_subtitle.py` |
@@ -127,12 +154,12 @@ CI 的 ubuntu 与 windows 两个 job 都会用真实金标 + 裁剪 fixture 跑�
 
 | 路径 | 用法 | 现状 |
 |---|---|---|
-| **真浏览器上下文** | `--download-method browser`（`auto` 时公开分享页失败后尝试） | 自研实现（标准库 WS + CDP，不依赖任何外部服务）。已真机验证：握手→建页→导航→**页面内 fetch 返回 200**；用已登录 profile 调收藏接口**返回真实 `aweme_list`**。需专用 profile 登录一次 |
-| 匿名公开 SSR | `--download-method ssr` | 实测 12 个 host×UA 组合全部被风控降级（「验证码中间页」，`videoInfoRes` 只剩 `status_code`）。失败给退出码 **26**，含义是"换网络或稍后再试"，同 IP 换下载方式无效 |
+| **匿名公开 SSR** | `--download-method ssr` | 自动模式先尝试此路径。不同作品与网络的可用性不同。平台要求验证时保留退出码 26 |
+| **浏览器上下文** | `--download-method browser` | 学习 Skill 沿用原有 CDP 和独立配置，自动模式在 SSR 失败后尝试。桌面版的浏览器辅助仅用 ego lite |
+| yt-dlp | `--download-method ytdlp` | 学习 Skill 自动模式的最后一次尝试 |
 | **本地文件**（最稳） | `--video <文件>` | 完全跳过取流：抽音频 → ASR → 清洗 → 产出，不需要网络/登录/浏览器。已用真实 259.77 秒 mp4 验证：122 段 / 1991 字 / 覆盖率 0.9997 / `cuda/float16` |
 
-参考视频本身也变了：那支 259.77 秒视频的登录态详情接口返回 `aweme_detail: null` 与
-`filter_reason: status_self_see`（作者已改为"仅自己可见"），所以它现在**任何人都取不到**——这既不是 Skill 的问题，也不是网络问题。
+历史评测中的一条视频已被作者设为仅自己可见，公开路径复验改用其他教程。请尊重作者的访问设置。
 
 ## 能做什么
 
