@@ -395,8 +395,39 @@ def test_douyin_ratio_selection_falls_only_to_lower_quality(monkeypatch):
     assert selected["ratio"] == "720p"
 
 
+@pytest.mark.parametrize("mode,available,expected", [
+    ("auto", "ssr", ["ssr"]),
+    ("auto", "browser", ["ssr", "browser"]),
+    ("browser", "browser", ["browser"]),
+    ("ssr", "ssr", ["ssr"]),
+    ("ytdlp", "ytdlp", ["ytdlp"]),
+])
+def test_download_order(monkeypatch, tmp_path, mode, available, expected):
+    module = load_script("douyin_extract")
+    calls = []
+
+    def handler(name):
+        def run(*args, **kwargs):
+            calls.append(name)
+            if name != available:
+                raise RuntimeError("offline fixture")
+            return {"download_method": name}
+        return run
+
+    monkeypatch.setattr(module, "download_video_with_ssr", handler("ssr"))
+    monkeypatch.setattr(module, "download_video_via_browser", handler("browser"))
+    monkeypatch.setattr(module, "download_video_with_ytdlp", handler("ytdlp"))
+    result = module.choose_downloaded_video("7654321098765432100", str(tmp_path), download_method=mode)
+    assert result["download_method"] == available
+    assert calls == expected
+
+
 def test_douyin_auto_download_falls_back_to_ytdlp(monkeypatch, tmp_path):
     douyin = load_script("douyin_extract")
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("fixture browser unavailable")
+
+    monkeypatch.setattr(douyin, "download_video_via_browser", unavailable)
     monkeypatch.setattr(
         douyin,
         "download_video_with_ssr",

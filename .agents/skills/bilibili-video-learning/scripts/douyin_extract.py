@@ -5,7 +5,7 @@ Douyin video extraction pipeline.
 The default path first tries Douyin's public SSR share page, which uses an
 anonymous ttwid, server-rendered public metadata, a ranged GET probe, and the
 public play/playwm endpoint. If that public path fails in auto mode, the script
-falls back to the existing yt-dlp download path, then continues through ffmpeg
+tries the browser and finally yt-dlp, then continues through ffmpeg
 audio extraction and faster-whisper transcription.
 
 Requires: requests, yt-dlp fallback, shared FFmpeg resolver, faster-whisper/CTranslate2
@@ -446,21 +446,6 @@ def choose_downloaded_video(
     diagnostics = []
     ssr_platform_limited = False                                 # SSR 撞上风控时必须把 26 传出去，不能被笼统的 20 吞掉（D25）。
 
-    if download_method in ("auto", "browser"):                   # 真浏览器上下文取流：匿名路径被风控挡住时的可靠选择（D31）
-        try:
-            add_diagnostic(diagnostics, "browser_fetch", True, "走浏览器上下文取流")
-            browser_result = download_video_via_browser(url, work_dir, bridge_options=bridge_options, ratio=ratio)
-            browser_result["diagnostics"] = diagnostics + browser_result.get("diagnostics", [])
-            return browser_result
-        except Exception as exc:
-            add_diagnostic(diagnostics, "browser_fetch", False, f"浏览器取流失败：{exc}")
-            if download_method == "browser":
-                raise unavailable_error_class(False)(json.dumps({
-                    "error": f"Browser download failed before transcription: {exc}",
-                    "download_method": download_method,
-                    "diagnostics": diagnostics,
-                }, ensure_ascii=False)) from exc
-
     if download_method in ("auto", "ssr"):
         try:
             ssr_result = download_video_with_ssr(url, work_dir, ratio=ratio, watermark=watermark)
@@ -473,6 +458,21 @@ def choose_downloaded_video(
             if download_method == "ssr":
                 raise unavailable_error_class(ssr_platform_limited)(json.dumps({
                     "error": f"SSR public download failed before transcription: {exc}",
+                    "download_method": download_method,
+                    "diagnostics": diagnostics,
+                }, ensure_ascii=False)) from exc
+
+    if download_method in ("auto", "browser"):                   # 真浏览器上下文取流：匿名路径被风控挡住时的可靠选择（D31）
+        try:
+            add_diagnostic(diagnostics, "browser_fetch", True, "走浏览器上下文取流")
+            browser_result = download_video_via_browser(url, work_dir, bridge_options=bridge_options, ratio=ratio)
+            browser_result["diagnostics"] = diagnostics + browser_result.get("diagnostics", [])
+            return browser_result
+        except Exception as exc:
+            add_diagnostic(diagnostics, "browser_fetch", False, f"浏览器取流失败：{exc}")
+            if download_method == "browser":
+                raise unavailable_error_class(False)(json.dumps({
+                    "error": f"Browser download failed before transcription: {exc}",
                     "download_method": download_method,
                     "diagnostics": diagnostics,
                 }, ensure_ascii=False)) from exc
@@ -496,7 +496,7 @@ def choose_downloaded_video(
                 "diagnostics": diagnostics,
             }, ensure_ascii=False)) from exc
 
-    raise ValueError("download_method must be one of: auto, ssr, ytdlp")
+    raise ValueError("download_method must be one of: auto, ssr, browser, ytdlp")
 
 
 # --- Step 3: Extract audio ---
@@ -865,7 +865,7 @@ def parse_cli_arguments(argv: list) -> argparse.Namespace:
     parser.add_argument("--chinese", action="store_true", help="Use zh language for transcription")
     parser.add_argument("--english", action="store_true", help="Use en language for transcription")
     parser.add_argument("--download-method", default="auto", choices=("auto", "browser", "ssr", "ytdlp"),
-                        help="Download path: auto tries a real browser context, then public SSR, then yt-dlp")
+                        help="Download path: auto tries public SSR, then a browser context, then yt-dlp")
     parser.add_argument("--video", help="本地视频文件：跳过取流，直接用该文件走转写与产出（抖音取流不可靠时的稳定路径）")
     parser.add_argument("--browser", help="浏览器可执行文件路径（浏览器取流用；默认自动查找 Chrome/Edge）")
     parser.add_argument("--browser-profile", help="浏览器专用登录态目录（默认 ~/.cache/douyin-browser-profile，需在该目录登录一次抖音）")

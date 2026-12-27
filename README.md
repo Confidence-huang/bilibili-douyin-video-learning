@@ -127,7 +127,7 @@ CI 的 ubuntu 与 windows 两个 job 都会用真实金标 + 裁剪 fixture 跑�
 
 | 路径 | 用法 | 现状 |
 |---|---|---|
-| **真浏览器上下文**（推荐） | `--download-method browser`（`auto` 时优先） | 自研实现（标准库 WS + CDP，不依赖任何外部服务）。已真机验证：握手→建页→导航→**页面内 fetch 返回 200**；用已登录 profile 调收藏接口**返回真实 `aweme_list`**。需专用 profile 登录一次 |
+| **真浏览器上下文** | `--download-method browser`（`auto` 时公开分享页失败后尝试） | 自研实现（标准库 WS + CDP，不依赖任何外部服务）。已真机验证：握手→建页→导航→**页面内 fetch 返回 200**；用已登录 profile 调收藏接口**返回真实 `aweme_list`**。需专用 profile 登录一次 |
 | 匿名公开 SSR | `--download-method ssr` | 实测 12 个 host×UA 组合全部被风控降级（「验证码中间页」，`videoInfoRes` 只剩 `status_code`）。失败给退出码 **26**，含义是"换网络或稍后再试"，同 IP 换下载方式无效 |
 | **本地文件**（最稳） | `--video <文件>` | 完全跳过取流：抽音频 → ASR → 清洗 → 产出，不需要网络/登录/浏览器。已用真实 259.77 秒 mp4 验证：122 段 / 1991 字 / 覆盖率 0.9997 / `cuda/float16` |
 
