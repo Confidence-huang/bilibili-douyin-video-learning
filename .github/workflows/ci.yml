@@ -194,3 +194,32 @@ jobs:
           $env:BILIBILI_VIDEO_LEARNING_ROOT = $skillRoot
           $env:BILIBILI_VIDEO_LEARNING_PYTHON = (Resolve-Path ".\.ci-venv\Scripts\python.exe").Path
           .\.ci-venv\Scripts\python.exe .\tools\cli_smoke.py
+
+      - name: Set up Node.js for the Windows package
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26.8.1"
+
+      - name: Build and test the extracted desktop package
+        shell: pwsh
+        working-directory: desktop
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          node --check capture.mjs
+          uv python install 3.12.14
+          uv sync --locked --python 3.12.14 --managed-python
+          $ff = Join-Path $env:RUNNER_TEMP "ffmpeg.zip"
+          $out = Join-Path $env:RUNNER_TEMP "portable"
+          $url = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-27-12-42/ffmpeg-n8.1.4-49-gaa9f7a5289-win64-gpl-shared-8.1.zip"
+          curl.exe -fsSL --retry 2 --max-time 180 $url -o $ff
+          .\.venv\Scripts\python.exe build_portable.py $out $ff
+          $zip = Get-ChildItem $out -Filter "*.zip"
+          $testRoot = Join-Path $env:RUNNER_TEMP "ZIP test"
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip.FullName, $testRoot)
+          $package = Join-Path $testRoot $zip.BaseName
+          $env:PATH = "$package\app\bin;$env:PATH"
+          & "$package\runtime\python.exe" -B smoke_portable.py
+          .\.venv\Scripts\python.exe -m unittest -q
